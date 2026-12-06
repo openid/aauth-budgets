@@ -1,59 +1,56 @@
 %%%
-title = "AAuth Budgets"
+title = "AAuth Budgets 1.0 – draft 00"
 abbrev = "AAuth-Budgets"
-ipr = "trust200902"
-area = "Security"
-workgroup = "TBD"
+ipr = "none"
+workgroup = "OpenID AAuth"
+date = 2026-12-06T00:00:00Z
 keyword = ["agent", "authorization", "budget", "metering", "http", "resource"]
 category = "standard"
 
 [seriesInfo]
 status = "standard"
 name = "Internet-Draft"
-value = "draft-hardt-aauth-budgets-latest"
-stream = "IETF"
+value = "aauth-budgets-1_0"
 
 
 [[author]]
 initials = "D."
 surname = "Hardt"
 fullname = "Dick Hardt"
+role = "editor"
 organization = "Hellō"
   [author.address]
   email = "dick.hardt@gmail.com"
 
 %%%
 
-<reference anchor="I-D.hardt-oauth-aauth-protocol" target="https://datatracker.ietf.org/doc/draft-hardt-oauth-aauth-protocol">
+<reference anchor="AAuth.Protocol" target="https://openid.net/specs/aauth-protocol-1_0.html">
   <front>
-    <title>AAuth Protocol</title>
-    <author initials="D." surname="Hardt" fullname="Dick Hardt">
+    <title>AAuth Protocol 1.0</title>
+    <author initials="D." surname="Hardt" fullname="Dick Hardt" role="editor">
       <organization>Hellō</organization>
     </author>
-    <date year="2026"/>
   </front>
 </reference>
 
-<reference anchor="I-D.hardt-httpbis-signature-key" target="https://datatracker.ietf.org/doc/draft-hardt-httpbis-signature-key">
+<reference anchor="OpenID.SignatureKeys" target="https://openid.net/specs/openid-signature-keys-1_0.html">
   <front>
-    <title>HTTP Signature Keys</title>
-    <author initials="D." surname="Hardt" fullname="Dick Hardt">
+    <title>OpenID Signature Keys 1.0</title>
+    <author initials="D." surname="Hardt" fullname="Dick Hardt" role="editor">
       <organization>Hellō</organization>
     </author>
     <author initials="T." surname="Meunier" fullname="Thibault Meunier">
       <organization>Cloudflare</organization>
     </author>
-    <date year="2026"/>
   </front>
 </reference>
 
-<reference anchor="I-D.hardt-aauth-r3" target="https://datatracker.ietf.org/doc/draft-hardt-aauth-r3">
+<reference anchor="AAuth.R3" target="https://openid.net/specs/aauth-r3-1_0.html">
   <front>
-    <title>AAuth Rich Resource Requests (R3)</title>
-    <author initials="D." surname="Hardt" fullname="Dick Hardt">
+    <title>AAuth Rich Resource Requests (R3) 1.0</title>
+    <author initials="D." surname="Hardt" fullname="Dick Hardt" role="editor">
       <organization>Hellō</organization>
     </author>
-    <date year="2026"/>
   </front>
 </reference>
 
@@ -193,13 +190,15 @@ organization = "Hellō"
 
 .# Abstract
 
-This document defines AAuth Budgets, an extension to the AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]) that carries a spending ceiling from a person server to a resource. A budget is a ceiling on what an agent may consume at one resource, denominated in a unit the resource declares, carried as a claim in the auth token, and enforced by the resource. Budgets are structurally parallel to scope: the agent asks, the resource offers, the person server and access server may narrow, and the auth token carries what was granted. The extension adds a `budget` claim to resource tokens and auth tokens, a `budget_consumed` claim reporting what the presented auth token consumed, a `budget_units` field and a `usage_endpoint` to resource metadata, and an `AAuth-Budget` response header reporting what a request cost and what remains.
+This document defines AAuth Budgets, an extension to the AAuth Protocol ([@!AAuth.Protocol]) that carries a spending ceiling from a person server to a resource. A budget is a ceiling on what an agent may consume at one resource, denominated in a unit the resource declares, carried as a claim in the auth token, and enforced by the resource. Budgets are structurally parallel to scope: the agent asks, the resource offers, the person server and access server may narrow, and the auth token carries what was granted. The extension adds a `budget` claim to resource tokens and auth tokens, a `budget_consumed` claim reporting what the presented auth token consumed, a `budget_units` field and a `usage_endpoint` to resource metadata, and an `AAuth-Budget` response header reporting what a request cost and what remains.
 
 .# Discussion Venues
 
-*Note: This section is to be removed before publishing as an RFC.*
+[[ To be removed from the final specification ]]
 
-This document is part of the AAuth specification family. Source for this draft and an issue tracker can be found at https://github.com/dickhardt/AAuth.
+Discussion of this specification takes place in the OpenID Foundation AAuth Working Group, on the openid-specs-aauth mailing list (https://lists.openid.net/mailman/listinfo/openid-specs-aauth).
+
+Source for this draft and an issue tracker can be found at https://github.com/openid/aauth-budgets.
 
 {mainmatter}
 
@@ -207,7 +206,7 @@ This document is part of the AAuth specification family. Source for this draft a
 
 **Status: Exploratory Draft**
 
-The AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]) lets a person server (PS) decide whether an agent may access a resource, and lets the resource express what access it offers. Neither party has a way to say *how much*.
+The AAuth Protocol ([@!AAuth.Protocol]) lets a person server (PS) decide whether an agent may access a resource, and lets the resource express what access it offers. Neither party has a way to say *how much*.
 
 For a resource that meters and charges per call, that omission is the whole authorization decision. An agent harness calling a model inference endpoint on a person's account can spend without bound: the scope `inference.completions` is either granted or not, and once granted it says nothing about whether the agent may consume ten cents or ten thousand dollars of the person's money. The person's only controls are outside the protocol — a provider dashboard, a card limit, a bill that arrives after the fact.
 
@@ -233,7 +232,7 @@ TPX [@?TPX] profiles the same grant for OAuth 2.0: a person grants a human-drive
 
 # Conventions and Definitions
 
-{::boilerplate bcp14-tagged}
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [@!RFC2119] [@!RFC8174] when, and only when, they appear in all capitals, as shown here.
 
 # Terminology
 
@@ -249,7 +248,7 @@ TPX [@?TPX] profiles the same grant for OAuth 2.0: a person grants a human-drive
 
 ## A Budget Is Structurally a Scope {#budget-is-scope}
 
-The AAuth Protocol defines `scope` in three positions with a narrowing rule ([@!I-D.hardt-oauth-aauth-protocol], Scopes). A budget occupies the same three positions, plus the PS-to-AS hop in four-party access:
+The AAuth Protocol defines `scope` in three positions with a narrowing rule ([@!AAuth.Protocol], Scopes). A budget occupies the same three positions, plus the PS-to-AS hop in four-party access:
 
 | Position | `scope` | `budget` |
 |---|---|---|
@@ -304,7 +303,7 @@ Agent            Resource          PS               AS
 
 Because the resource MAY change the unit, an agent MUST NOT assume the granted budget is directly comparable to what it requested. The agent reads what it actually got from the `budget` claim of its auth token.
 
-The resource token carries one figure, not both the agent's request and the resource's own maximum. It is the minimum of the two, exactly as `scope` is. What the agent originally asked for has no bearing on the PS's decision; an agent that wants the PS to know it belongs in `justification` ([@!I-D.hardt-oauth-aauth-protocol], Auth Token Endpoint).
+The resource token carries one figure, not both the agent's request and the resource's own maximum. It is the minimum of the two, exactly as `scope` is. What the agent originally asked for has no bearing on the PS's decision; an agent that wants the PS to know it belongs in `justification` ([@!AAuth.Protocol], Auth Token Endpoint).
 
 ## Value Representation {#value-representation}
 
@@ -358,7 +357,7 @@ The object appears alongside `scope` wherever both are present:
 
 # Resource Metadata Extensions {#budget-units}
 
-This document extends the `/.well-known/aauth-resource.json` document defined in AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]) with two fields:
+This document extends the `/.well-known/aauth-resource.json` document defined in AAuth Protocol ([@!AAuth.Protocol]) with two fields:
 
 ```json
 {
@@ -388,11 +387,11 @@ This document extends the `/.well-known/aauth-resource.json` document defined in
 
 A resource that declares `budget_units` MUST NOT issue a resource token whose `budget.unit` is absent from the array, and MUST set `budget.decimals` to the value declared for that unit.
 
-**`usage_endpoint`** (OPTIONAL). The HTTPS URL where a person server or access server queries usage counters (#usage-counters). The URL MUST conform to the requirements the base protocol places on endpoint URLs ([@!I-D.hardt-oauth-aauth-protocol], Endpoint and Other URLs).
+**`usage_endpoint`** (OPTIONAL). The HTTPS URL where a person server or access server queries usage counters (#usage-counters). The URL MUST conform to the requirements the base protocol places on endpoint URLs ([@!AAuth.Protocol], Endpoint and Other URLs).
 
-The example also carries `revocation_endpoint`, which the base protocol recommends for a resource that accepts person tokens, as a metered resource does ([@!I-D.hardt-oauth-aauth-protocol], Resource Metadata). Settlement of a revoked token depends on it (#settlement).
+The example also carries `revocation_endpoint`, which the base protocol recommends for a resource that accepts person tokens, as a metered resource does ([@!AAuth.Protocol], Resource Metadata). Settlement of a revoked token depends on it (#settlement).
 
-A PS or AS that receives a resource token carrying `budget` already fetches `{iss}/.well-known/aauth-resource.json` to discover the resource's JWKS, per the `dwk` claim ([@!I-D.hardt-httpbis-signature-key]). The unit declarations arrive in a fetch it was already making, so the cross-check in (#errors) costs no extra round trip.
+A PS or AS that receives a resource token carrying `budget` already fetches `{iss}/.well-known/aauth-resource.json` to discover the resource's JWKS, per the `dwk` claim ([@!OpenID.SignatureKeys]). The unit declarations arrive in a fetch it was already making, so the cross-check in (#errors) costs no extra round trip.
 
 # Authorization Endpoint Extensions {#authorization-endpoint}
 
@@ -414,15 +413,15 @@ Signature-Key: sig=jwt;jwt="eyJhbGciOiJFZDI1NTE5IiwidHlwIjoiYWEtcGVyc29uK2p3dCIs
 }
 ```
 
-The agent presents a person token at the authorization endpoint, as the base protocol requires ([@!I-D.hardt-oauth-aauth-protocol], Authorization Endpoint).
+The agent presents a person token at the authorization endpoint, as the base protocol requires ([@!AAuth.Protocol], Authorization Endpoint).
 
 **`budget`** (OPTIONAL). The ceiling the agent is requesting. All three members of the budget object are REQUIRED when `budget` is present.
 
 The resource MUST NOT reject the request because `budget.amount` exceeds what it will grant; it narrows instead (#narrowing-chain). The resource MAY reject a `budget` whose `unit` it has not declared (#errors).
 
-When the agent obtains its resource token from a `401` challenge rather than the authorization endpoint ([@!I-D.hardt-oauth-aauth-protocol], Auth Token Required), it has not stated a budget and the resource sizes the resource token on its own. This is why `max` in `budget_units` matters: it is what makes the proactive path useful on a first attempt.
+When the agent obtains its resource token from a `401` challenge rather than the authorization endpoint ([@!AAuth.Protocol], Auth Token Required), it has not stated a budget and the resource sizes the resource token on its own. This is why `max` in `budget_units` matters: it is what makes the proactive path useful on a first attempt.
 
-How an agent knows an operation is metered before its first call is answered by R3 ([@?I-D.hardt-aauth-r3]): a resource MAY annotate individual operations in its vocabulary with a budget annotation, and an agent that reads one knows to include `budget` in this request. The annotation states the fact of metering; `budget_units` states the units and ceilings.
+How an agent knows an operation is metered before its first call is answered by R3 ([@?AAuth.R3]): a resource MAY annotate individual operations in its vocabulary with a budget annotation, and an agent that reads one knows to include `budget` in this request. The annotation states the fact of metering; `budget_units` states the units and ceilings.
 
 # Resource Token Extensions {#resource-token}
 
@@ -457,7 +456,7 @@ This example is the resource token a resource issues on a challenge to a request
 
 `budget_consumed` is a single consumption record with two members, both REQUIRED:
 
-- **`jti`**: The `jti` claim of the auth token presented on the request this resource token answers. This is the value the resource token carries as `presented_jti` ([@!I-D.hardt-oauth-aauth-protocol], Resource Token Structure).
+- **`jti`**: The `jti` claim of the auth token presented on the request this resource token answers. This is the value the resource token carries as `presented_jti` ([@!AAuth.Protocol], Resource Token Structure).
 - **`consumed`**: What the resource has metered against that token's budget, as of this resource token's `iat`: a non-negative integer in the `unit` and `decimals` of the `budget` claim in the same resource token.
 
 A resource MUST NOT include `budget_consumed` unless `budget` is present in the same token, and MUST omit it rather than state it in another scale — a record carried in a stale scale is the thousandfold error (#errors) in miniature.
@@ -494,7 +493,7 @@ Four inputs are available at the moment of the decision, and a PS applying the p
 
 - **`budget_consumed`** (#budget-consumed) in the resource token the agent just presented: what the token it was presenting has cost so far, resource-signed, arriving at no round-trip cost.
 - **Usage counters** (#usage-counters) at the resource's `usage_endpoint`: totals over calendar periods, and for a mission query the mission's total to date — the figures that cover the stretch when the agent was not talking to the PS.
-- **The mission log** ([@!I-D.hardt-oauth-aauth-protocol], Mission Log): every prior token request, justification, and clarification in this mission, which is what makes "faster than expected" a judgement the PS can actually make.
+- **The mission log** ([@!AAuth.Protocol], Mission Log): every prior token request, justification, and clarification in this mission, which is what makes "faster than expected" a judgement the PS can actually make.
 - **The `justification`** parameter of this request: why the agent says it needs more.
 
 The first two are the spend; the second two are the context. A budget escalation is not interpretable without both.
@@ -514,7 +513,7 @@ Six responses are available. None is new to this document; the base protocol def
 
 Granting less needs no signalling: the `amount` in the issued claim is the answer, and the agent reads it from the token it received (#narrowing-chain).
 
-**Clarification is the response for an escalation the PS is not ready to refuse or approve.** A PS that sees consumption running ahead of what the mission implies MAY return `202` with `requirement=clarification` ([@!I-D.hardt-oauth-aauth-protocol], Clarification Required), putting a question to the agent before deciding. This is the channel that lets the PS tell an agent it is overspending, which narrowing alone cannot do — a smaller `amount` is silent, and the agent cannot distinguish a PS applying pressure from a resource lowering its own offer.
+**Clarification is the response for an escalation the PS is not ready to refuse or approve.** A PS that sees consumption running ahead of what the mission implies MAY return `202` with `requirement=clarification` ([@!AAuth.Protocol], Clarification Required), putting a question to the agent before deciding. This is the channel that lets the PS tell an agent it is overspending, which narrowing alone cannot do — a smaller `amount` is silent, and the agent cannot distinguish a PS applying pressure from a resource lowering its own offer.
 
 ```http
 HTTP/1.1 202 Accepted
@@ -533,7 +532,7 @@ Content-Type: application/json
 }
 ```
 
-The agent's three replies are already defined and all three are useful here: a `clarification_response` explaining the spend, an `updated_request` carrying a fresh resource token for a smaller figure with the `presented_token` it used to obtain it ([@!I-D.hardt-oauth-aauth-protocol], Updated Request), or a `DELETE` withdrawing the request. The base protocol's limit on clarification rounds applies ([@!I-D.hardt-oauth-aauth-protocol], Clarification Limits). An agent that did not declare the `clarification` capability cannot be asked, and the PS decides without it.
+The agent's three replies are already defined and all three are useful here: a `clarification_response` explaining the spend, an `updated_request` carrying a fresh resource token for a smaller figure with the `presented_token` it used to obtain it ([@!AAuth.Protocol], Updated Request), or a `DELETE` withdrawing the request. The base protocol's limit on clarification rounds applies ([@!AAuth.Protocol], Clarification Limits). An agent that did not declare the `clarification` capability cannot be asked, and the PS decides without it.
 
 Asking the person is the same mechanism one step further out, and is the right response when the answer is the person's rather than the agent's — a ceiling raise rather than an allocation.
 
@@ -543,7 +542,7 @@ Ending the work is the response to an agent whose spending the PS cannot account
 
 # PS-to-AS Token Request Extensions {#as-token-endpoint}
 
-This document extends the PS-to-AS token request ([@!I-D.hardt-oauth-aauth-protocol], PS-to-AS Token Request) with one parameter, used in four-party access only.
+This document extends the PS-to-AS token request ([@!AAuth.Protocol], PS-to-AS Token Request) with one parameter, used in four-party access only.
 
 **`budget`** (OPTIONAL): A budget object (#budget-object) carrying the ceiling the PS will allow.
 
@@ -569,7 +568,7 @@ Signature-Key: sig=jwks_uri;id="https://ps.example";
 
 The PS MUST copy `unit` and `decimals` from the resource token's `budget` claim unchanged, and MUST NOT set `amount` higher than the resource token's `budget.amount`. The AS MUST NOT issue a `budget` claim exceeding this parameter, and MAY lower it further.
 
-When the AS returns an auth token, the PS MUST verify, along with the checks of the base protocol's Auth Token Delivery, that the token carries a `budget` claim when the PS sent a `budget` parameter, that the claim has the `unit` and `decimals` of that parameter and an `amount` no higher, and that the token carries no `budget` claim when the PS sent no `budget` parameter. A token without a `budget` claim would leave the resource to apply its own default, which can exceed what the PS allowed. A token that fails is an auth token that fails delivery verification, and the PS answers the agent `as_unreachable` ([@!I-D.hardt-oauth-aauth-protocol], Auth Token Delivery). This is the budget counterpart of the base protocol's check that the AS's `scope` is no broader than the resource token's.
+When the AS returns an auth token, the PS MUST verify, along with the checks of the base protocol's Auth Token Delivery, that the token carries a `budget` claim when the PS sent a `budget` parameter, that the claim has the `unit` and `decimals` of that parameter and an `amount` no higher, and that the token carries no `budget` claim when the PS sent no `budget` parameter. A token without a `budget` claim would leave the resource to apply its own default, which can exceed what the PS allowed. A token that fails is an auth token that fails delivery verification, and the PS answers the agent `as_unreachable` ([@!AAuth.Protocol], Auth Token Delivery). This is the budget counterpart of the base protocol's check that the AS's `scope` is no broader than the resource token's.
 
 When the resource token carries `budget` and the PS omits this parameter, the AS MUST NOT issue a `budget` claim. A PS that grants the resource's full offer says so by echoing the resource token's `budget`; omission is what a PS that does not implement this extension sends, and it MUST NOT be read as a grant. The auth token then carries no allocation, and the resource applies its own default to it (#auth-token). Reading omission as the full offer would turn a PS's non-participation into the maximum grant, the opposite of what ignoring an unrecognized claim is meant to do.
 
@@ -717,9 +716,9 @@ Inference APIs commonly emit final usage in the stream's terminal event. That is
 
 # Budget Exhaustion {#exhaustion}
 
-**Auth token expired.** The budget expires with the token. The base protocol has the agent refresh an auth token when fewer than five minutes remain and not present it inside that margin ([@!I-D.hardt-oauth-aauth-protocol], Expiry and the Refresh Margin). An expired token presented anyway is answered `401` with `Signature-Error: error=expired_jwt`, and the resource issues no resource token. Either way the agent re-authorizes with a person token at the authorization endpoint ([@!I-D.hardt-oauth-aauth-protocol], Re-authorization). No consumption record rides on that path, and an allocation that expired unreported settles from the usage reading (#settlement).
+**Auth token expired.** The budget expires with the token. The base protocol has the agent refresh an auth token when fewer than five minutes remain and not present it inside that margin ([@!AAuth.Protocol], Expiry and the Refresh Margin). An expired token presented anyway is answered `401` with `Signature-Error: error=expired_jwt`, and the resource issues no resource token. Either way the agent re-authorizes with a person token at the authorization endpoint ([@!AAuth.Protocol], Re-authorization). No consumption record rides on that path, and an allocation that expired unreported settles from the usage reading (#settlement).
 
-**Budget exhausted, token still valid.** `401` with `AAuth-Requirement: requirement=auth-token; resource-token="..."`. The base protocol already permits a resource to return `requirement=auth-token` with a new resource token to a request that already carries an auth token, when the request needs more authorization than the token provides, and requires agents to be prepared for this step-up at any time ([@!I-D.hardt-oauth-aauth-protocol], Auth Token Required). Budget exhaustion is that case, and the agent's action is the same as for any step-up: take the fresh resource token to its PS, with the exhausted auth token as `presented_token`. The resource token's consumption record (#budget-consumed) is the exhausted token's spend to date. The auth token issued against it expires no later than the exhausted one ([@!I-D.hardt-oauth-aauth-protocol], Auth Token Structure), so a step-up renews the allocation but not the token's lifetime. A full-length token comes from re-authorizing with a fresh person token.
+**Budget exhausted, token still valid.** `401` with `AAuth-Requirement: requirement=auth-token; resource-token="..."`. The base protocol already permits a resource to return `requirement=auth-token` with a new resource token to a request that already carries an auth token, when the request needs more authorization than the token provides, and requires agents to be prepared for this step-up at any time ([@!AAuth.Protocol], Auth Token Required). Budget exhaustion is that case, and the agent's action is the same as for any step-up: take the fresh resource token to its PS, with the exhausted auth token as `presented_token`. The resource token's consumption record (#budget-consumed) is the exhausted token's spend to date. The auth token issued against it expires no later than the exhausted one ([@!AAuth.Protocol], Auth Token Structure), so a step-up renews the allocation but not the token's lifetime. A full-length token comes from re-authorizing with a fresh person token.
 
 **Request exceeds the remainder.** The budget has remainder, but this request's maximum cost exceeds it (#overshoot). The same `401` challenge, with `reason=insufficient-budget`. The agent has a second move here that exhaustion does not offer: lower the request's bound to fit the `remaining` reported beside the challenge, and retry on the token it already holds. The `required` member (#required-member) is what makes that move a calculation rather than a search.
 
@@ -764,13 +763,13 @@ The agent now knows both halves of the refusal: it has 0.15, and the request nee
 
 A resource MAY refuse without `required` — where the operation has no cost bound it is willing to state, or where stating it would disclose pricing the resource does not publish. The agent then falls back to `remaining` alone.
 
-No new `requirement` value is minted. The base protocol says an agent that does not recognize a `requirement` value MUST NOT treat the response as satisfiable and surfaces it as an error, while recipients MUST ignore unknown *parameters* on the `requirement` member ([@!I-D.hardt-oauth-aauth-protocol], Requirement Responses). A new value would hard-fail every budget-unaware agent on a condition that plain `auth-token` resolves correctly. That asymmetry — unknown values fail, unknown parameters are ignored — is why this extension extends by parameter.
+No new `requirement` value is minted. The base protocol says an agent that does not recognize a `requirement` value MUST NOT treat the response as satisfiable and surfaces it as an error, while recipients MUST ignore unknown *parameters* on the `requirement` member ([@!AAuth.Protocol], Requirement Responses). A new value would hard-fail every budget-unaware agent on a condition that plain `auth-token` resolves correctly. That asymmetry — unknown values fail, unknown parameters are ignored — is why this extension extends by parameter.
 
 An agent that understands the `reason` values knows what to do beyond re-authorizing: for `budget-exhausted`, request a larger budget and say why in the `justification` it sends to its PS; for `insufficient-budget`, either that, or shrink the request and retry without involving the PS at all. An agent that understands neither ignores the parameter and re-authorizes, which is always correct.
 
 ## Deferred Delivery {#exhaustion-deferred}
 
-A resource MAY deliver either refusal as a `202` deferred response rather than a `401`, holding the invocation ([@!I-D.hardt-oauth-aauth-protocol], Deferred Delivery). The `AAuth-Requirement` header is the same, `reason` included, and so is the enclosed resource token with its consumption record (#budget-consumed). What differs is what becomes of the request. Under the `401` the resource holds nothing, and the agent sends the request again. Under the `202` the resource holds the invocation, and the agent does not send it again: it obtains an auth token and polls the pending URL, and the resource executes the held invocation on the first poll that presents a valid auth token.
+A resource MAY deliver either refusal as a `202` deferred response rather than a `401`, holding the invocation ([@!AAuth.Protocol], Deferred Delivery). The `AAuth-Requirement` header is the same, `reason` included, and so is the enclosed resource token with its consumption record (#budget-consumed). What differs is what becomes of the request. Under the `401` the resource holds nothing, and the agent sends the request again. Under the `202` the resource holds the invocation, and the agent does not send it again: it obtains an auth token and polls the pending URL, and the resource executes the held invocation on the first poll that presents a valid auth token.
 
 ```http
 HTTP/1.1 202 Accepted
@@ -796,11 +795,11 @@ A resource holding an invocation under this section follows four rules:
 
 `AAuth-Budget` on the `202` reports what it would report on the `401`: the `remaining` of the token presented on the request, `required` under `insufficient-budget` (#required-member), and `unit` and `decimals`. It carries no `cost` and no `reserved`, because nothing was served or held against that grant. A later `202` answering a poll that bore an auth token reports on that token the same way (#header-rules). The response to the completing poll carries `AAuth-Budget` for the completing token, as any response to a request bearing it does.
 
-Under `insufficient-budget`, the agent's other move — lower the request's bound and retry on the token it already holds (#exhaustion) — abandons the pending URL. The agent sends a new request with the smaller bound and does not poll the pending URL again. The held invocation is never executed, and since nothing was reserved for it (rule 1), abandoning it costs the grant nothing. The resource discards it when the pending URL's lifetime ends ([@!I-D.hardt-oauth-aauth-protocol], Pending URL Security).
+Under `insufficient-budget`, the agent's other move — lower the request's bound and retry on the token it already holds (#exhaustion) — abandons the pending URL. The agent sends a new request with the smaller bound and does not poll the pending URL again. The held invocation is never executed, and since nothing was reserved for it (rule 1), abandoning it costs the grant nothing. The resource discards it when the pending URL's lifetime ends ([@!AAuth.Protocol], Pending URL Security).
 
 ## Boundaries {#exhaustion-boundaries}
 
-`429 Too Many Requests` is not used by this document. The base protocol gives it two meanings already — `slow_down` on a pending URL, which asks a polling agent to lengthen its interval, and `rate_limited` at a revocation endpoint, which refuses work a caller has sent too much of ([@!I-D.hardt-oauth-aauth-protocol]). Neither is a budget condition. A budget refusal is about what the next request would cost, not about how often requests arrive, and the agent answers it by re-authorizing rather than by waiting.
+`429 Too Many Requests` is not used by this document. The base protocol gives it two meanings already — `slow_down` on a pending URL, which asks a polling agent to lengthen its interval, and `rate_limited` at a revocation endpoint, which refuses work a caller has sent too much of ([@!AAuth.Protocol]). Neither is a budget condition. A budget refusal is about what the next request would cost, not about how often requests arrive, and the agent answers it by re-authorizing rather than by waiting.
 
 `402 Payment Required` is a different condition: the resource needs payment rather than re-authorization from the person. The base protocol already permits `AAuth-Requirement` on a `402`, and this document does not change that.
 
@@ -812,9 +811,9 @@ The PS authorizes a number. The resource counts. The PS is not in the request pa
 
 ## Budgets Require Auth-Token Mode {#requires-auth-token}
 
-A budget is carried in the `budget` claim of an auth token, so a resource can enforce one only where it requires auth tokens. A resource that declares `access_mode: person-token` and serves requests on the person's identity alone ([@!I-D.hardt-oauth-aauth-protocol], Person Identity Access) has no auth token to read a budget from, and neither does a resource operating in `agent-token` or `session-token` mode.
+A budget is carried in the `budget` claim of an auth token, so a resource can enforce one only where it requires auth tokens. A resource that declares `access_mode: person-token` and serves requests on the person's identity alone ([@!AAuth.Protocol], Person Identity Access) has no auth token to read a budget from, and neither does a resource operating in `agent-token` or `session-token` mode.
 
-A metered resource therefore requires an auth token on the endpoints it meters (`access_mode: auth-token`). It MAY continue to serve unmetered endpoints on a person token, since a resource MAY apply different modes to different endpoints ([@!I-D.hardt-oauth-aauth-protocol], Resource Access Modes). A resource MUST NOT rely on this extension for an endpoint it serves without an auth token.
+A metered resource therefore requires an auth token on the endpoints it meters (`access_mode: auth-token`). It MAY continue to serve unmetered endpoints on a person token, since a resource MAY apply different modes to different endpoints ([@!AAuth.Protocol], Resource Access Modes). A resource MUST NOT rely on this extension for an endpoint it serves without an auth token.
 
 Where the resource holds the authorization state itself rather than reading it from a signed claim, there is nothing for the person server to have bounded.
 
@@ -822,9 +821,9 @@ Where the resource holds the authorization state itself rather than reading it f
 
 A budget is scoped to the auth token that carries it and expires with it. There is no persistent grant identifier and no requirement that the PS carry a budget across re-issuance. This is the mechanism, not a gap: re-issuance is where the PS re-decides (#ps-decision), and a budget that survived it would be a standing grant the PS no longer sizes.
 
-The budget is revoked with the token. Revoking an auth token at its resource ends its budget along with the rest of its authorization. In three-party access the PS revokes it there; in four-party access the PS revokes the person token at the AS, and the AS revokes the auth tokens it issued against it ([@!I-D.hardt-oauth-aauth-protocol], Token Revocation). A resource without a revocation endpoint honors a revoked token until its `exp`. Consumption already committed is unaffected — a budget is a ceiling on spending, not a claim on what was spent — and a request already in flight completes, because revocation stops a token being used again rather than interrupting a call. This document adds nothing to that mechanism; it is named here because a person hitting stop expects the money to stop, and expiry alone bounds that at an hour. What a revocation means for the issuer's own accounting — when the allocation it reserved can be released — is (#settlement).
+The budget is revoked with the token. Revoking an auth token at its resource ends its budget along with the rest of its authorization. In three-party access the PS revokes it there; in four-party access the PS revokes the person token at the AS, and the AS revokes the auth tokens it issued against it ([@!AAuth.Protocol], Token Revocation). A resource without a revocation endpoint honors a revoked token until its `exp`. Consumption already committed is unaffected — a budget is a ceiling on spending, not a claim on what was spent — and a request already in flight completes, because revocation stops a token being used again rather than interrupting a call. This document adds nothing to that mechanism; it is named here because a person hitting stop expects the money to stop, and expiry alone bounds that at an hour. What a revocation means for the issuer's own accounting — when the allocation it reserved can be released — is (#settlement).
 
-Two conditions return the agent to the PS, and either is sufficient. The auth token nears its `exp`: the base protocol caps an auth token at one hour and has the agent refresh it when fewer than five minutes remain ([@!I-D.hardt-oauth-aauth-protocol], Expiry and the Refresh Margin). Or its budget is exhausted (#exhaustion), which happens after however much work it took to spend. Expiry is proportional to time and exhaustion is proportional to spend, so the supervision interval tracks whichever is moving faster: a mission running cheaply reports on the hour, one running expensively reports in minutes, and no party configures the difference.
+Two conditions return the agent to the PS, and either is sufficient. The auth token nears its `exp`: the base protocol caps an auth token at one hour and has the agent refresh it when fewer than five minutes remain ([@!AAuth.Protocol], Expiry and the Refresh Margin). Or its budget is exhausted (#exhaustion), which happens after however much work it took to spend. Expiry is proportional to time and exhaustion is proportional to spend, so the supervision interval tracks whichever is moving faster: a mission running cheaply reports on the hour, one running expensively reports in minutes, and no party configures the difference.
 
 ## Unreported Allocations {#unreported-allocations}
 
@@ -848,7 +847,7 @@ A usage reading settles every allocation, in aggregate. The issuer takes the per
 
 where `metered` is the person's counter — `all_time` for a standing ceiling, the matching calendar counter for a calendar one — and an allocation is settled by the reading once its `exp` is at or before `as_of`. A settled allocation needs no figure of its own: whatever it consumed is inside `metered`, and it is no longer reserved. The only over-count in `free` is consumption under still-live tokens, present in both terms; it vanishes as each expires and the next reading covers it. The per-token figure in a consumption record refines the issuer's picture of a live allocation between readings; it does not settle it.
 
-A revoked token is not an early `exp`. Revocation stops the spending; it does not by itself release the reservation, because the figure for what was spent still arrives with the next reading. What it does is move the moment after which no more can be spent, and the issuer learns whether that moment exists from the revocation's own answer: a recipient answers `200` once its cascade is terminal, directly or at the pending URL of a `202`, and an AS reports each resource's outcome in `downstream` ([@!I-D.hardt-oauth-aauth-protocol], Revocation Response). Three outcomes, three answers:
+A revoked token is not an early `exp`. Revocation stops the spending; it does not by itself release the reservation, because the figure for what was spent still arrives with the next reading. What it does is move the moment after which no more can be spent, and the issuer learns whether that moment exists from the revocation's own answer: a recipient answers `200` once its cascade is terminal, directly or at the pending URL of a `202`, and an AS reports each resource's outcome in `downstream` ([@!AAuth.Protocol], Revocation Response). Three outcomes, three answers:
 
 - **Recorded at the resource.** Nothing further can be spent on that token. The allocation is settled by the first usage reading whose `as_of` is at or after the revocation was recorded, rather than the first one at or after `exp` — the same rule as any other settlement, since whatever was spent is inside `metered` by then.
 - **`revocation_unsupported`.** The resource honors the token until `exp`. The allocation stays reserved until `exp` and settles as it would have without the revocation.
@@ -864,7 +863,7 @@ Two things are counted, against different keys, and they are not the same requir
 
 **The cap the resource enforces is per auth token.** It is the `budget` claim of the token presented, and (#overshoot) states the invariant: committed consumption plus outstanding reservations against *that token* MUST NOT exceed *its* granted `amount`. A resource needs no cross-token arithmetic to enforce a budget.
 
-**The ledger the resource keeps is per person.** The resource MUST aggregate consumption against the key `(ps, sub, aud)` of the auth token, which is what the consumption record (#budget-consumed) and the usage counters (#usage-counters) report. `(ps, sub)` identifies the person: `sub` is minted by the person server named in `ps`, and values from different person servers are different people. `aud` is the resource itself. In three-party access `ps` equals `iss`. In four-party access `iss` is the AS, which did not mint `sub`, so a key on `iss` would let two person servers behind one AS collide; `ps` is the person server the AS verified sent the token request ([@!I-D.hardt-oauth-aauth-protocol], PS-to-AS Token Request). This document introduces no new identifier.
+**The ledger the resource keeps is per person.** The resource MUST aggregate consumption against the key `(ps, sub, aud)` of the auth token, which is what the consumption record (#budget-consumed) and the usage counters (#usage-counters) report. `(ps, sub)` identifies the person: `sub` is minted by the person server named in `ps`, and values from different person servers are different people. `aud` is the resource itself. In three-party access `ps` equals `iss`. In four-party access `iss` is the AS, which did not mint `sub`, so a key on `iss` would let two person servers behind one AS collide; `ps` is the person server the AS verified sent the token request ([@!AAuth.Protocol], PS-to-AS Token Request). This document introduces no new identifier.
 
 The ledger is not a second ceiling. A resource MUST NOT refuse a request that fits its token's budget because a per-person total has reached some figure the resource inferred; no party told it such a figure, and the budgets it was handed are what it was authorized to honor. Holding a person's spending across concurrent tokens within bounds is the PS's job (#concurrency), because the PS is the party that issues them and the only one that knows the ceiling (#ps-decision).
 
@@ -876,19 +875,19 @@ The ledger's key is the person, not the agent and not the mission. An auth token
 
 A resource that meters usually charges someone for it, and the party it charges is an account in its own systems. Nothing in a budget names that account. The aggregation key above is `(ps, sub, aud)`, and `sub` is directed per person server — it identifies a person at one PS and carries no meaning at the resource beyond what the resource has learned about it.
 
-For most resources that is sufficient and no mechanism is needed. The base protocol keys a person's relationship with a resource on the person server and `sub` precisely so it survives a change of agent, and a resource holding one account per person looks the account up from `(ps, sub)`. `tenant` names the person's organization and is not part of the identifier ([@!I-D.hardt-oauth-aauth-protocol], Organization Identification). Consumption then meters against the account the resource already had.
+For most resources that is sufficient and no mechanism is needed. The base protocol keys a person's relationship with a resource on the person server and `sub` precisely so it survives a change of agent, and a resource holding one account per person looks the account up from `(ps, sub)`. `tenant` names the person's organization and is not part of the identifier ([@!AAuth.Protocol], Organization Identification). Consumption then meters against the account the resource already had.
 
 Beyond that, two different questions arise, and they compose rather than substitute. The first is asked once per person; the second on every authorization.
 
 **Which person is this?** The first budgeted request carrying a `sub` the resource has not seen is a question for the person, not the agent, and both access modes answer it with an interaction the person completes at the party that holds the account.
 
-In three-party access the resource asks. It puts an `interaction` claim in the resource token, and the person server chains the person through the resource's own flow — signing in, creating an account, connecting a payment method — before completing its own consent ([@!I-D.hardt-oauth-aauth-protocol], Resource-Initiated Interaction). Because the resource issues the resource token, it decides when to ask again: once per person, or once per mission, since it sees `mission_s256` at that moment.
+In three-party access the resource asks. It puts an `interaction` claim in the resource token, and the person server chains the person through the resource's own flow — signing in, creating an account, connecting a payment method — before completing its own consent ([@!AAuth.Protocol], Resource-Initiated Interaction). Because the resource issues the resource token, it decides when to ask again: once per person, or once per mission, since it sees `mission_s256` at that moment.
 
-In four-party access the AS asks, returning `202` with `requirement=interaction` to the person server's token request ([@!I-D.hardt-oauth-aauth-protocol], PS-AS Trust Establishment). This is the same one-time binding the AS already performs to establish trust with a person server, answering a second question at the moment it is already asking the person who they are.
+In four-party access the AS asks, returning `202` with `requirement=interaction` to the person server's token request ([@!AAuth.Protocol], PS-AS Trust Establishment). This is the same one-time binding the AS already performs to establish trust with a person server, answering a second question at the moment it is already asking the person who they are.
 
 Because `sub` is directed per person server, a person reaching the same resource through two person servers presents two identifiers. The binding interaction is what attaches both to one account, and a resource that skips it sees two people and bills two ledgers.
 
-**Which of their accounts?** Binding establishes who the person is. It does not say which of several accounts an authorization is for, and a person who holds more than one at the resource has to say. Account Binding ([@!I-D.hardt-oauth-aauth-protocol], Account Binding) carries the answer: an OPTIONAL `account` parameter on the authorization endpoint request, named from the resource's own namespace, echoed as the `account` claim of the resource token and copied into the auth token.
+**Which of their accounts?** Binding establishes who the person is. It does not say which of several accounts an authorization is for, and a person who holds more than one at the resource has to say. Account Binding ([@!AAuth.Protocol], Account Binding) carries the answer: an OPTIONAL `account` parameter on the authorization endpoint request, named from the resource's own namespace, echoed as the `account` claim of the resource token and copied into the auth token.
 
 This applies in both access modes; how `account` reaches the issuer, and what each party does with it, is specified there and not restated here. In four-party access it reaches the AS in the resource token, so the binding tells the AS who the person is and `account` tells it which of their accounts this authorization bills.
 
@@ -922,11 +921,11 @@ Whether a request that fails — a `5xx` after input tokens were consumed — dr
 
 ## Delegation {#delegation}
 
-A budget is not delegable. Each auth token carries its own budget, and consumption through a delegated token draws down that token's budget alone. Both delegation paths — call chaining and sub-agent authorization ([@!I-D.hardt-oauth-aauth-protocol], Agent Delegation) — obtain each downstream auth token through the person server, so the PS sizes every grant in a chain, and (#concurrency) already governs their sum. No sub-budget or draw-down-from-parent mechanism is defined.
+A budget is not delegable. Each auth token carries its own budget, and consumption through a delegated token draws down that token's budget alone. Both delegation paths — call chaining and sub-agent authorization ([@!AAuth.Protocol], Agent Delegation) — obtain each downstream auth token through the person server, so the PS sizes every grant in a chain, and (#concurrency) already governs their sum. No sub-budget or draw-down-from-parent mechanism is defined.
 
 ## Mission Attribution {#mission-attribution}
 
-Consumption is attributed to a mission using the `mission_s256` claim of the auth token, beside its `ps` claim: a mission is identified by the PS that approved it together with `mission_s256` ([@!I-D.hardt-oauth-aauth-protocol], Mission Identifier). `mission_s256` is PS-asserted throughout: the person server validated the mission when it issued the person token, the resource copied it into the resource token, and the person server, and in four-party access the AS, verified that it matches the presented token's ([@!I-D.hardt-oauth-aauth-protocol], Resource Token Verification). No party in the chain takes the mission on the agent's word, which is what makes a resource's per-mission figures worth reading.
+Consumption is attributed to a mission using the `mission_s256` claim of the auth token, beside its `ps` claim: a mission is identified by the PS that approved it together with `mission_s256` ([@!AAuth.Protocol], Mission Identifier). `mission_s256` is PS-asserted throughout: the person server validated the mission when it issued the person token, the resource copied it into the resource token, and the person server, and in four-party access the AS, verified that it matches the presented token's ([@!AAuth.Protocol], Resource Token Verification). No party in the chain takes the mission on the agent's word, which is what makes a resource's per-mission figures worth reading.
 
 # Usage Counters {#usage-counters}
 
@@ -936,7 +935,7 @@ The endpoint serves **usage counters**: pre-summed consumption totals the PS rea
 
 ## Usage Request {#usage-request}
 
-The caller — a person server, or in four-party access an access server — MUST make a signed POST to the `usage_endpoint`, signing as a server in its own right: an HTTP Sig under the `jwks_uri` scheme, with `id` its `issuer` and `dwk` its metadata document ([@!I-D.hardt-oauth-aauth-protocol], Keying Material), and the signature additionally covering `content-type` and `content-digest`, as on a request with a body to a PS or AS ([@!I-D.hardt-oauth-aauth-protocol], Covered Components).
+The caller — a person server, or in four-party access an access server — MUST make a signed POST to the `usage_endpoint`, signing as a server in its own right: an HTTP Sig under the `jwks_uri` scheme, with `id` its `issuer` and `dwk` its metadata document ([@!AAuth.Protocol], Keying Material), and the signature additionally covering `content-type` and `content-digest`, as on a request with a body to a PS or AS ([@!AAuth.Protocol], Covered Components).
 
 The body carries at most one **scope key**, naming a claim value the resource has seen in auth tokens:
 
@@ -1062,13 +1061,13 @@ It is RECOMMENDED rather than REQUIRED because the figures are decision context 
 
 ## Authorization and Errors {#usage-authorization}
 
-The `id` parameter of the `Signature-Key` header is the caller's server identifier, and its `dwk` names the metadata document that says which role is calling — `aauth-person.json` for a person server, `aauth-access.json` for an access server ([@!I-D.hardt-oauth-aauth-protocol], Keying Material). That identifier is what the response carries as `aud` (#usage-response). A caller is a person server or an access server. The resource MUST only answer for values that have appeared in auth tokens it accepted whose `iss` or `ps` claim names the caller: for a PS, the tokens it issued in three-party access and the tokens carrying it as `ps` in four-party access; for an AS, the tokens it issued, and for a scope key only those whose `ps` is the request's `ps`. This applies to thumbprints in `jkts` as much as to scope keys. `sub` is directed per PS, so one person server cannot even name another's subjects; `tenant`, `mission_s256`, and thumbprints are not directed, and this check is what stops a third party from querying them.
+The `id` parameter of the `Signature-Key` header is the caller's server identifier, and its `dwk` names the metadata document that says which role is calling — `aauth-person.json` for a person server, `aauth-access.json` for an access server ([@!AAuth.Protocol], Keying Material). That identifier is what the response carries as `aud` (#usage-response). A caller is a person server or an access server. The resource MUST only answer for values that have appeared in auth tokens it accepted whose `iss` or `ps` claim names the caller: for a PS, the tokens it issued in three-party access and the tokens carrying it as `ps` in four-party access; for an AS, the tokens it issued, and for a scope key only those whose `ps` is the request's `ps`. This applies to thumbprints in `jkts` as much as to scope keys. `sub` is directed per PS, so one person server cannot even name another's subjects; `tenant`, `mission_s256`, and thumbprints are not directed, and this check is what stops a third party from querying them.
 
 An AS is entitled because it sizes allocations against a ceiling of its own (#narrowing-chain) and is bound by (#unreported-allocations) for them. An AS operated by the resource may take the same figures from the resource directly; the endpoint is for the AS that is not.
 
 A query for a scope key the resource does not recognize returns `200` with `usage` omitted; "never seen" and "nothing consumed" are deliberately indistinguishable, so that a query cannot be used to discover whether a person holds an account. Unrecognized thumbprints are handled differently and for a stated reason (#per-key).
 
-`invalid_request`, using the error response format of ([@!I-D.hardt-oauth-aauth-protocol]), is returned for a body carrying more than one scope key, carrying neither a scope key nor `jkts`, carrying a scope key from an access server without `ps`, or carrying a malformed value.
+`invalid_request`, using the error response format of ([@!AAuth.Protocol]), is returned for a body carrying more than one scope key, carrying neither a scope key nor `jkts`, carrying a scope key from an access server without `ps`, or carrying a malformed value.
 
 A resource MAY rate-limit the endpoint, using the `RateLimit` fields ([@?I-D.ietf-httpapi-ratelimit-headers]) as on any endpoint. A PS SHOULD poll no faster than its decisions require.
 
@@ -1078,7 +1077,7 @@ The two issuer-facing channels answer different questions at different moments. 
 
 # Capability Negotiation {#capability}
 
-This document adds `budget` to the AAuth Capability Value Registry. An agent that understands budget semantics — the `budget` claim, the `AAuth-Budget` header, and the `reason` values (#reason-parameter) — SHOULD include `budget` in its `AAuth-Capabilities` request header, and in the `capabilities` parameter of its person token and auth token requests ([@!I-D.hardt-oauth-aauth-protocol], AAuth-Capabilities Request Header). The person token request is where a budget-aware agent first reaches its PS about a resource, so it is where the declaration first matters:
+This document adds `budget` to the AAuth Capability Value Registry. An agent that understands budget semantics — the `budget` claim, the `AAuth-Budget` header, and the `reason` values (#reason-parameter) — SHOULD include `budget` in its `AAuth-Capabilities` request header, and in the `capabilities` parameter of its person token and auth token requests ([@!AAuth.Protocol], AAuth-Capabilities Request Header). The person token request is where a budget-aware agent first reaches its PS about a resource, so it is where the declaration first matters:
 
 ```http
 AAuth-Capabilities: interaction, clarification, budget
@@ -1100,7 +1099,7 @@ Errors are reserved for statements that cannot be reconciled:
 | `invalid_budget` | 400 | PS and AS auth token endpoints | The resource token's `budget.decimals` disagrees with the value declared for that unit in the resource's `budget_units` metadata, or the object is otherwise malformed |
 | `invalid_request` | 400 | Usage endpoint | More than one scope key, neither a scope key nor `jkts`, or a malformed value (#usage-authorization) |
 
-Error responses use the error response format defined in AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]).
+Error responses use the error response format defined in AAuth Protocol ([@!AAuth.Protocol]).
 
 `invalid_budget` at the authorization endpoint parallels `invalid_scope`: the agent named something the resource does not recognize.
 
@@ -1112,7 +1111,7 @@ A PS or AS that has no cached `budget_units` for the resource and cannot fetch t
 
 A PS granting less than the resource offered needs no mechanism: the `amount` in the issued claim says it. A PS or AS that declines a token request outright on budget grounds MAY include **`suggested_budget`** in its error response body: a budget object (#budget-object) whose `unit` and `decimals` are copied from the resource token, and whose `amount` is what the issuer would currently accept. It is guidance, not a grant — the agent's move is a fresh resource token at that figure (#authorization-endpoint) and a new token request, with the usual consent and policy evaluation.
 
-In four-party access an AS's `suggested_budget` reaches the PS, not the agent. The PS relays it in the problem+json body with which it relays the AS's error to the agent ([@!I-D.hardt-oauth-aauth-protocol], Auth Token Delivery), with `unit` and `decimals` unchanged and `amount` lowered to what the PS would itself currently accept for the person where that is lower. That figure never exceeds the ceiling the PS holds (#ps-decision), and the PS states it as an amount it would accept, not as the ceiling, which the agent does not learn (#why-not-the-ceiling).
+In four-party access an AS's `suggested_budget` reaches the PS, not the agent. The PS relays it in the problem+json body with which it relays the AS's error to the agent ([@!AAuth.Protocol], Auth Token Delivery), with `unit` and `decimals` unchanged and `amount` lowered to what the PS would itself currently accept for the person where that is lower. That figure never exceeds the ceiling the PS holds (#ps-decision), and the PS states it as an amount it would accept, not as the ceiling, which the agent does not learn (#why-not-the-ceiling).
 
 # Standing Authorization for Metered Inference {#inference}
 
@@ -1185,12 +1184,18 @@ This document requests registration of the following claims in the IANA "JSON We
 
 | Claim Name | Claim Description | Change Controller | Reference |
 |---|---|---|---|
-| `budget` | Authorized spending ceiling at a resource | IETF | This document, (#budget-object) |
-| `budget_consumed` | What the presented auth token consumed, reported by a resource | IETF | This document, (#budget-consumed) |
+| `budget` | Authorized spending ceiling at a resource | OpenID Foundation AAuth Working Group - openid-specs-aauth@lists.openid.net | This document, (#budget-object) |
+| `budget_consumed` | What the presented auth token consumed, reported by a resource | OpenID Foundation AAuth Working Group - openid-specs-aauth@lists.openid.net | This document, (#budget-consumed) |
 
-## AAuth Capability Value Registry
+# OpenID Foundation Registries {#oidf-registries}
 
-This document requests registration of the following value in the AAuth Capability Value Registry established by AAuth Protocol ([@!I-D.hardt-oauth-aauth-protocol]). The registry policy is Specification Required ([@!RFC8126], Section 4.6).
+This specification registers a value in a registry established by AAuth Protocol ([@!AAuth.Protocol]), maintained by the OpenID Foundation.
+
+> **Editor's Note:** The OpenID Foundation will need to create the AAuth Capability Value Registry that AAuth Protocol establishes. Its location and the address to which registration requests are sent are to be determined.
+
+## AAuth Capability Value Registration
+
+This document requests registration of the following value in the AAuth Capability Value Registry established by AAuth Protocol ([@!AAuth.Protocol]). The registry policy is Specification Required ([@!RFC8126], Section 4.6).
 
 | Value | Reference |
 |-------|-----------|
@@ -1199,30 +1204,6 @@ This document requests registration of the following value in the AAuth Capabili
 ## No Budget Unit Registry
 
 This document deliberately establishes no registry of unit values. Units are declared by each resource in its `budget_units` metadata, exactly as scope values are declared in `scope_descriptions`. See (#why-no-unit-registry).
-
-# Implementation Status {#implementation-status}
-
-*Note: This section is to be removed before publishing as an RFC.*
-
-Known implementations are listed at <https://github.com/openid/aauth/blob/main/resources.md#implementations>.
-
-# Document History
-
-*Note: This section is to be removed before publishing as an RFC.*
-
-- draft-hardt-aauth-budgets-01
-  - Ambiguous Failures: an agent that cannot compute a request's maximum cost, for example because pricing is unpublished, assumes the request cost the full `remaining` it last saw. Issue #250.
-  - The Budget Object: a recipient MUST ignore members of a budget object it does not recognize. Issue #286.
-  - Calendar Counters: `all_time` is REQUIRED unless it exceeds the 15-digit bound of Range Limits; when it is omitted, the other counters are still reported. Issue #287.
-  - The Signed Response: the signature covers `signature-key`, as HTTP Signature Keys requires of a signed response that carries `Signature-Key`.
-  - Implementation Status points to the list of known implementations in the OpenID AAuth repository, in place of the implementations in progress. Issue #265.
-
-- draft-hardt-aauth-budgets-00
-  - Initial submission, written against draft-hardt-oauth-aauth-protocol-11.
-
-# Acknowledgments
-
-The author thanks Abay Aubakirov, Alex Polvi, and Karl McGuinness for feedback on early drafts.
 
 {backmatter}
 
@@ -1332,7 +1313,7 @@ Section 10 states that registration of authorization details types with the AS i
 
 Section 6.1 is the load-bearing citation: there is no standardized mechanism for comparing two arbitrary authorization detail requests, and an AS should not rely on simple object comparison. AAuth Budgets closes that gap for one narrow case. Because the unit is resource-declared and the value is an integer in a declared scale, "is this grant less than the prior one" is a numeric comparison rather than a structural one.
 
-R3 ([@?I-D.hardt-aauth-r3]) covers why AAuth does not profile RAR generally.
+R3 ([@?AAuth.R3]) covers why AAuth does not profile RAR generally.
 
 ## TPX {#pa-tpx}
 
@@ -1367,3 +1348,27 @@ TPX denominates in USD as decimal JSON numbers with at most six fractional digit
 [@?I-D.ietf-httpapi-ratelimit-headers] (HTTPAPI WG, Standards Track, not yet an RFC) defines `RateLimit-Policy` with `q`, `qu`, `w`, and `pk`, and `RateLimit` with `r`, `t`, and `pk`, both as RFC 9651 Lists. It establishes an IANA RateLimit Quota Units registry (Specification Required) with initial entries `request`, `content-bytes`, and `concurrent-requests`, and three RFC 9457 problem types: `quota-exceeded` (429), `temporary-reduced-capacity` (503), and `abnormal-usage-detected` (429).
 
 It is cited here for why `AAuth-Budget` exists separately (#why-not-ratelimit), for the trailer rules (#trailer-rules), and for `pk` as the precedent for a documented, client-predictable partition key.
+
+# Acknowledgments
+
+The author thanks Abay Aubakirov, Alex Polvi, and Karl McGuinness for feedback on early drafts.
+
+# Notices
+
+Copyright (c) 2026 The OpenID Foundation.
+
+The OpenID Foundation (OIDF) grants to any Contributor, developer, implementer, or other interested party a non-exclusive, royalty free, worldwide copyright license to reproduce, prepare derivative works from, distribute, perform and display, this Implementers Draft, Final Specification, or Final Specification Incorporating Errata Corrections solely for the purposes of (i) developing specifications, and (ii) implementing Implementers Drafts, Final Specifications, and Final Specification Incorporating Errata Corrections based on such documents, provided that attribution be made to the OIDF as the source of the material, but that such attribution does not indicate an endorsement by the OIDF.
+
+The technology described in this specification was made available from contributions from various sources, including members of the OpenID Foundation and others. Although the OpenID Foundation has taken steps to help ensure that the technology is available for distribution, it takes no position regarding the validity or scope of any intellectual property or other rights that might be claimed to pertain to the implementation or use of the technology described in this specification or the extent to which any license under such rights might or might not be available; neither does it represent that it has made any independent effort to identify any such rights. The OpenID Foundation and the contributors to this specification make no (and hereby expressly disclaim any) warranties (express, implied, or otherwise), including implied warranties of merchantability, non-infringement, fitness for a particular purpose, or title, related to this specification, and the entire risk as to implementing this specification is assumed by the implementer. The OpenID Intellectual Property Rights policy (found at openid.net) requires contributors to offer a patent promise not to assert certain patent claims against other contributors and against implementers. OpenID invites any interested party to bring to its attention any copyrights, patents, patent applications, or other proprietary rights that may cover technology that may be required to practice this specification.
+
+# Document History
+
+[[ To be removed from the final specification ]]
+
+- -00
+  - Contributed to the OpenID Foundation AAuth Working Group as AAuth Budgets 1.0, from draft-hardt-aauth-budgets-00, with the changes in the -01 editor's copy.
+  - Citations of the other AAuth drafts and of HTTP Signature Keys point at the OpenID Foundation specifications.
+  - The BCP 14 key words paragraph is written out; it rendered as literal `{::boilerplate bcp14-tagged}` markup.
+  - Removed Implementation Status. Known implementations are listed at https://github.com/openid/aauth/blob/main/resources.md#implementations.
+  - The OpenID Foundation AAuth Working Group is the change controller for the IANA registrations.
+  - Registries move from IANA to the OpenID Foundation ((#oidf-registries)), with designated experts appointed by the OpenID Foundation.
