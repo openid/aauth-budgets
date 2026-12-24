@@ -357,7 +357,7 @@ The object appears alongside `scope` wherever both are present:
 
 # Resource Metadata Extensions {#budget-units}
 
-This document extends the `/.well-known/aauth-resource.json` document defined in AAuth Protocol ([@!AAuth.Protocol]) with two fields:
+This document extends the `/.well-known/aauth-resource.json` document defined in AAuth Protocol ([@!AAuth.Protocol]) with three fields:
 
 ```json
 {
@@ -374,6 +374,7 @@ This document extends the `/.well-known/aauth-resource.json` document defined in
     { "unit": "tokens", "decimals": 0, "max": 5000000 }
   ],
   "usage_endpoint": "https://inference.example/usage",
+  "usage_scope_keys": ["sub", "mission_s256"],
   "revocation_endpoint": "https://inference.example/revoke"
 }
 ```
@@ -388,6 +389,8 @@ This document extends the `/.well-known/aauth-resource.json` document defined in
 A resource that declares `budget_units` MUST NOT issue a resource token whose `budget.unit` is absent from the array, and MUST set `budget.decimals` to the value declared for that unit.
 
 **`usage_endpoint`** (OPTIONAL). The HTTPS URL where a person server or access server queries usage counters (#usage-counters). The URL MUST conform to the requirements the base protocol places on endpoint URLs ([@!AAuth.Protocol], Endpoint and Other URLs).
+
+**`usage_scope_keys`** (OPTIONAL). An array of the scope keys (#usage-request) that the `usage_endpoint` answers, each one of `sub`, `tenant`, and `mission_s256`. A resource MUST NOT include it without `usage_endpoint`. A resource that lists a key MUST answer a query carrying that key: `usage` is present for a value the resource has seen in an accepted auth token, and omitted for one it has not, as #usage-authorization defines. A resource that omits `usage_scope_keys` makes no claim, and a person server learns what the endpoint answers from its responses. The list lets a person server tell before a mission starts which resources will answer the `mission_s256` query, so it can show on the consent screen which allocations will count at their full amount rather than at actual spend. Advertising a scope key describes query support only. It neither establishes aggregate enforcement nor substitutes for a qualifying usage reading. Omission of `usage` MUST NOT be interpreted as a zero measurement.
 
 The example also carries `revocation_endpoint`, which the base protocol recommends for a resource that accepts person tokens, as a metered resource does ([@!AAuth.Protocol], Resource Metadata). Settlement of a revoked token depends on it (#settlement).
 
@@ -1073,7 +1076,7 @@ A resource MAY rate-limit the endpoint, using the `RateLimit` fields ([@?I-D.iet
 
 ## Division of Labor {#usage-division}
 
-The two issuer-facing channels answer different questions at different moments. The consumption record (#budget-consumed) serves the re-authorization decision: it arrives in-band, resource-signed, at no round-trip cost, exactly when the issuer is deciding. The usage counters serve everything else: supervision between re-authorizations, settlement of allocations that expired unreported (#settlement), mission totals, tenant-level exposure, how a person's spending divides among their agents (#per-key), and the person's dashboard. A metered resource SHOULD implement both; the narrowing chain (#narrowing-chain) functions with the record alone. The agent's own view is neither of these: it is the `AAuth-Budget` header (#aauth-budget-header), scoped to the token it holds and to the request it just made.
+The two issuer-facing channels answer different questions at different moments. The consumption record (#budget-consumed) serves the re-authorization decision: it arrives in-band, resource-signed, at no round-trip cost, exactly when the issuer is deciding. The usage counters serve everything else: supervision between re-authorizations, settlement of allocations that expired unreported (#settlement), mission totals, tenant-level exposure, how a person's spending divides among their agents (#per-key), and the person's dashboard. A metered resource SHOULD implement both; the narrowing chain (#narrowing-chain) functions with the record alone. A resource that declares a `usage_endpoint` and accepts auth tokens carrying `mission_s256` SHOULD answer the `mission_s256` query, and SHOULD list the scope keys it answers in `usage_scope_keys` (#budget-units). The agent's own view is neither of these: it is the `AAuth-Budget` header (#aauth-budget-header), scoped to the token it holds and to the request it just made.
 
 # Capability Negotiation {#capability}
 
