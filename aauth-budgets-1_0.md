@@ -222,7 +222,7 @@ TPX [@?TPX] profiles the same grant for OAuth 2.0: a person grants a human-drive
 
 ## Non-Goals {#non-goals}
 
-- **Not a mission aggregate.** A budget covers a single resource in a single unit. It does not express a cross-resource total such as "$5,000 for the Japan trip." Mission-wide totals require aggregation across resources that meter in different units, which this document does not define.
+- **Not a mission aggregate across units.** A budget covers a single resource in a single unit. A `spend_limit` member of the mission blob (#spend-limit) records one total in one currency unit, and budgets in other units fall outside it. Aggregation across resources that meter in different units is not defined.
 - **Not a rate limit.** A budget is cumulative consumption, not per-window throughput. `RateLimit` and `RateLimit-Policy` ([@?I-D.ietf-httpapi-ratelimit-headers]) cover throughput. Both MAY appear on the same response as `AAuth-Budget`, meaning different things.
 - **Not pricing.** The resource prices its own service. A budget bounds spend at whatever prices the resource charges; this document defines no way to express a price.
 - **Not composite.** A budget is one amount in one unit. A resource that meters several quantities at different rates — input tokens, output tokens, cache reads — collapses them to one billing unit, typically currency, before denominating a budget.
@@ -927,6 +927,26 @@ A budget is not delegable. Each auth token carries its own budget, and consumpti
 
 Consumption is attributed to a mission using the `mission_s256` claim of the auth token, beside its `ps` claim: a mission is identified by the PS that approved it together with `mission_s256` ([@!AAuth.Protocol], Mission Identifier). `mission_s256` is PS-asserted throughout: the person server validated the mission when it issued the person token, the resource copied it into the resource token, and the person server, and in four-party access the AS, verified that it matches the presented token's ([@!AAuth.Protocol], Resource Token Verification). No party in the chain takes the mission on the agent's word, which is what makes a resource's per-mission figures worth reading.
 
+## Mission Spend Limit {#spend-limit}
+
+A mission is approved as a whole, and the person may state a total for it in the description — the protocol's own example says "Budget around $5k". Free text is the only place that number can live today: two person servers can read the sentence differently, and a person holding the mission log cannot check spend against what they approved. This document defines an optional member of the mission blob that records the number, without saying how the person server splits it across resources.
+
+**`spend_limit`** (OPTIONAL). A member of the mission blob ([@!AAuth.Protocol], Mission Approval), an object with the same three members as a budget object (#budget-object):
+
+```json
+"spend_limit": { "amount": 500000, "unit": "USD", "decimals": 2 }
+```
+
+It is one unit, a currency, and one ceiling. Budgets granted in another unit fall outside it, and the consent screen shows them separately. The member sits in the blob whose `s256` is the `mission_s256` carried in every token, so the limit is bound to the approval.
+
+A person server holding a `spend_limit` MUST keep the allocations it issued in the limit's unit under the mission, together with what has been metered, within the limit. It counts every such allocation at its full amount until a usage reading for that `mission_s256` settles it (#settlement). A consumption record does not settle an allocation, and neither does a usage response that omits `usage`. At a resource that does not serve the mission query, allocations therefore count at their full amount: the limit holds, and it is reached sooner than actual spend would reach it.
+
+Where such a resource serves the `sub` query, the person server MAY instead count the growth in the person's `all_time` counter at that resource since the mission's first allocation there. That figure includes the mission's spend and may include other spend, so it bounds the mission's spend from above, by the same difference method #settlement gives for trailing windows. It MAY count the growth only when it holds a usage reading with `as_of` at or before that first allocation; without one, the allocations at that resource count at their full amount.
+
+When a person server presents a mission that supersedes one carrying a `spend_limit`, it SHOULD show what has been metered and what is still allocated under the superseded mission, so the person sets the new limit knowing that.
+
+The member records a ceiling on the person server's own allocations; it does not make a resource's `budget` a cross-resource guarantee. Over-issuance through concurrent tokens (#security-concurrency) still applies, bounded by token lifetime, and a mission whose resources meter only in non-currency units gets nothing from the limit.
+
 # Usage Counters {#usage-counters}
 
 The consumption record reaches the issuer only when the agent brings a resource token back. The agent is the party being budgeted and also the courier of the evidence: it cannot falsify the record, but between re-authorizations it does not appear, and the issuer is blind for up to an hour per token. The `usage_endpoint` (#budget-units) removes the agent from that loop: the issuer — the PS, or in four-party access the AS — queries the resource directly, on a channel the agent is never on.
@@ -1287,11 +1307,11 @@ The two fields are complementary and MAY appear on the same response. A resource
 
 ## Why Budget Is Not a Mission Aggregate {#why-not-mission-aggregate}
 
-A mission description may well say "budget around $5,000," and the obvious next step is to make that a protocol object the PS enforces across every resource the mission touches. This document does not, for two reasons.
+A mission description may well say "budget around $5,000," and the obvious next step is to make that a protocol object the PS enforces across every resource the mission touches. The `spend_limit` member (#spend-limit) records the number in the mission blob and keeps the person server's allocations in that one currency unit within it. This document does not define an aggregate across units, for two reasons.
 
 The resources in a mission meter in units that do not add up. An airline meters in USD, an inference endpoint in micro-dollars or tokens, a storage service in gigabyte-months. Aggregating requires conversion rates and a common denomination, neither of which the protocol has, and both of which change.
 
-More fundamentally, the enforcement point is wrong. The party that can enforce a per-resource ceiling is the resource, because it meters. No party meters the mission. A mission-level total is a PS policy input — the PS decides how much of the person's $5,000 to authorize at each resource as it goes — which is exactly what the narrowing chain in (#narrowing-chain) gives it. The mission description already carries the person's intent, and the PS already reads it.
+More fundamentally, the enforcement point is wrong. The party that can enforce a per-resource ceiling is the resource, because it meters. No party meters the mission. A mission-level total is a PS policy input — the PS decides how much of the person's $5,000 to authorize at each resource as it goes — which is exactly what the narrowing chain in (#narrowing-chain) gives it. The mission description already carries the person's intent, the PS already reads it, and the `spend_limit` member records the figure it was given in the blob the person approved.
 
 ## Why Units Are Not Registered {#why-no-unit-registry}
 
