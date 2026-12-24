@@ -847,6 +847,8 @@ A usage reading settles every allocation, in aggregate. The issuer takes the per
 
 where `metered` is the person's counter — `all_time` for a standing ceiling, the matching calendar counter for a calendar one — and an allocation is settled by the reading once its `exp` is at or before `as_of`. A settled allocation needs no figure of its own: whatever it consumed is inside `metered`, and it is no longer reserved. The only over-count in `free` is consumption under still-live tokens, present in both terms; it vanishes as each expires and the next reading covers it. The per-token figure in a consumption record refines the issuer's picture of a live allocation between readings; it does not settle it.
 
+For each counter, the issuer MUST take `metered` and the set of settled allocations from the same reading, and SHOULD use the one with the latest `as_of`.
+
 A revoked token is not an early `exp`. Revocation stops the spending; it does not by itself release the reservation, because the figure for what was spent still arrives with the next reading. What it does is move the moment after which no more can be spent, and the issuer learns whether that moment exists from the revocation's own answer: a recipient answers `200` once its cascade is terminal, directly or at the pending URL of a `202`, and an AS reports each resource's outcome in `downstream` ([@!AAuth.Protocol], Revocation Response). Three outcomes, three answers:
 
 - **Recorded at the resource.** Nothing further can be spent on that token. The allocation is settled by the first usage reading whose `as_of` is at or after the revocation was recorded, rather than the first one at or after `exp` — the same rule as any other settlement, since whatever was spent is inside `metered` by then.
