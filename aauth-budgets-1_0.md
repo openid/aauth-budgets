@@ -291,7 +291,7 @@ Agent            Resource          PS               AS
   |  auth token (granted budget)    |                |
   |<--------------------------------|                |
 ~~~
-{: #fig-narrowing title="Budget narrowing. Only the resource sets the unit and scale."}
+Figure: Budget narrowing. Only the resource sets the unit and scale. {#fig-narrowing}
 
 1. **The agent requests.** OPTIONAL. A `budget` object in the authorization endpoint request (#authorization-endpoint). Omitting it means the resource applies its own default. Requesting more than the resource will allow is NOT an error; the resource narrows.
 
