@@ -829,9 +829,9 @@ Two conditions return the agent to the PS, and either is sufficient. The auth to
 
 An allocation can expire before its issuer sees a figure for it. A consumption record comes back only on a challenge to a request that presented the token (#budget-consumed). A token the agent retires by refreshing it, as the base protocol has it do inside the refresh margin (#exhaustion), is never named in one, and neither is a token held by an agent that has crashed or been abandoned. Until the next usage query, the issuer knows a grant was live and nothing about what it consumed — the true figure is anywhere from zero to the full `amount`.
 
-Until a figure arrives, the issuer MUST account for the allocation as fully consumed. The error modes are not symmetric: an issuer that assumes less than was spent sizes the next allocation against headroom that may not exist and can overrun the ceiling it holds, while one that assumes the maximum is at worst temporarily conservative, which the next figure corrects. This is (#ambiguous-failure) applied to the other end of the grant — the party missing a figure assumes the maximum until a real one supersedes it.
+The issuer MUST account for the allocation as fully consumed until a usage reading settles it (#settlement). The error modes are not symmetric: an issuer that assumes less than was spent sizes the next allocation against headroom that may not exist and can overrun the ceiling it holds, while one that assumes the maximum is at worst temporarily conservative, which the next figure corrects. This is (#ambiguous-failure) applied to the other end of the grant — the party missing a figure assumes the maximum until a real one supersedes it.
 
-Reconciliation is idempotent where the channel names the token. A consumption record is a `{jti, consumed}` pair whose `consumed` is that token's total as of the resource token that carried it (#budget-consumed), so a record arriving late — or arriving again — replaces the assumption for that token rather than adding to it. Usage counters and per-key figures (#usage-counters) name no `jti`; they are aggregates the issuer reconciles against its own ledger of what it assumed.
+Reconciliation is idempotent where the channel names the token. A consumption record is a `{jti, consumed}` pair whose `consumed` is that token's total as of the resource token that carried it (#budget-consumed), so a record arriving late — or arriving again — replaces the previous record for that token rather than adding to it. Usage counters and per-key figures (#usage-counters) name no `jti`; they are aggregates the issuer reconciles against its own ledger of what it assumed.
 
 The rule falls on every party that sized the allocation against a ceiling it holds. In three-party access that is the PS (#ps-decision). In four-party access it is also the AS, which issues against the ceiling the PS stated (#as-token-endpoint) and may apply credit or risk limits of its own (#narrowing-chain). Both are entitled callers of the usage endpoint (#usage-authorization).
 
@@ -847,11 +847,13 @@ A usage reading settles every allocation, in aggregate. The issuer takes the per
 
 where `metered` is the person's counter — `all_time` for a standing ceiling, the matching calendar counter for a calendar one — and an allocation is settled by the reading once its `exp` is at or before `as_of`. A settled allocation needs no figure of its own: whatever it consumed is inside `metered`, and it is no longer reserved. The only over-count in `free` is consumption under still-live tokens, present in both terms; it vanishes as each expires and the next reading covers it. The per-token figure in a consumption record refines the issuer's picture of a live allocation between readings; it does not settle it.
 
-For each counter, the issuer MUST take `metered` and the set of settled allocations from the same reading, and SHOULD use the one with the latest `as_of`.
+For each counter, the issuer MUST take `metered` and the set of settled allocations from the same reading, and SHOULD use the one with the latest `as_of`. Where `metered` is a difference of two readings, that reading is the later of the two.
+
+A request already in flight at a token's `exp` or revocation still completes, and its charge belongs in `metered` before the allocation is released. A resource MUST NOT return an `as_of` at or after a token's `exp` or recorded revocation while a request it admitted under that token can still commit a charge.
 
 A revoked token is not an early `exp`. Revocation stops the spending; it does not by itself release the reservation, because the figure for what was spent still arrives with the next reading. What it does is move the moment after which no more can be spent, and the issuer learns whether that moment exists from the revocation's own answer: a recipient answers `200` once its cascade is terminal, directly or at the pending URL of a `202`, and an AS reports each resource's outcome in `downstream` ([@!AAuth.Protocol], Revocation Response). Three outcomes, three answers:
 
-- **Recorded at the resource.** Nothing further can be spent on that token. The allocation is settled by the first usage reading whose `as_of` is at or after the revocation was recorded, rather than the first one at or after `exp` — the same rule as any other settlement, since whatever was spent is inside `metered` by then.
+- **Recorded at the resource.** Nothing further can be spent on that token. The allocation is settled by the first usage reading whose `as_of` is later than the second in which the revocation was recorded, rather than the first one at or after `exp`; whatever was spent is inside `metered` by then. A reading from that same second does not settle it: `as_of` is in whole seconds, so the reading can precede a request admitted just before the revocation.
 - **`revocation_unsupported`.** The resource honors the token until `exp`. The allocation stays reserved until `exp` and settles as it would have without the revocation.
 - **`revocation_unavailable`.** The issuer cannot tell which of the two it has, so it holds the allocation reserved until `exp` and MAY revoke again later.
 
@@ -997,7 +999,7 @@ Signature-Key: sig=jwks_uri;id="https://ps.example";
 }
 ```
 
-- **`as_of`** (REQUIRED): The time through which the figures are complete, in seconds since the Unix epoch. Metering aggregation MAY lag serving; `as_of` is what keeps a lagging figure honest.
+- **`as_of`** (REQUIRED): The time through which the figures are complete, in seconds since the Unix epoch. Metering aggregation MAY lag serving; `as_of` is what keeps a lagging figure honest. (#settlement) says when a resource has to hold it back.
 - **`aud`** (REQUIRED): The caller the response was produced for — a person server, identified as in the `ps` claim of a resource token, or an access server, identified as in the `iss` claim of an auth token. It is what stops a signed response being presented to a third party as a statement about them (#signed-response).
 - **`unit`** (REQUIRED) and **`decimals`** (REQUIRED): The unit every figure in the response is denominated in, and its scale, as in the budget object (#budget-object).
 - The **scope key** from the request, echoed unchanged — `sub`, `tenant`, or `mission_s256` — present only when the request carried one.
